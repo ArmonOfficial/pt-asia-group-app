@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Moderator • PT Asia Makmur Bersama</title>
+  <meta name="description" content="Moderator Enterprise Panel — PT Asia Makmur Bersama">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="icon" href="images/logo.svg">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img src="images/logo.svg" alt="PT AMB" class="logo"/>
+      <span class="brand-title">PT Asia Makmur Bersama</span>
+    </div>
+    <div class="header-actions">
+      <button id="themeToggle" class="btn btn-ghost" title="Tema">🌓</button>
+      <span id="adminEmail" class="small dim"></span>
+      <button id="logoutBtn" class="btn btn-outline hidden">Logout</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <nav class="sidebar" aria-label="Sidebar">
+      <div class="sidebar-group">
+        <a href="#" data-view="dashboard" class="active">🏠 Dashboard</a>
+        <a href="#" data-view="users">👥 Data ABK</a>
+        <a href="#" data-view="attendance">🕒 Kehadiran</a>
+        <a href="#" data-view="finance">💰 Keuangan</a>
+        <a href="#" data-view="legal">📜 Legalitas</a>
+        <a href="#" data-view="settings">⚙️ Settings</a>
+      </div>
+      <div class="sidebar-foot small">
+        v1.0 • Enterprise
+      </div>
+    </nav>
+
+    <main>
+      <!-- LOGIN -->
+      <section id="view-login" data-view="login">
+        <div class="auth-card">
+          <div class="auth-left">
+            <h1 class="title">Moderator Panel</h1>
+            <p class="muted">Akses resmi panel perusahaan untuk mengelola ABK, kehadiran, dan keuangan.</p>
+            <ul class="bullets">
+              <li>Role-based access (admin only)</li>
+              <li>Audit log & backup CSV</li>
+              <li>Legalitas & lisensi resmi</li>
+            </ul>
+          </div>
+          <div class="auth-right">
+            <h3>Masuk ke Akun</h3>
+            <div class="tabs">
+              <button class="tab active" data-tab="email">Email</button>
+              <button class="tab" data-tab="google">Google</button>
+              <button class="tab" data-tab="phone">Nomor HP</button>
+            </div>
+
+            <div class="tab-panel" id="tab-email">
+              <input id="loginEmail" type="email" placeholder="Email admin"/>
+              <input id="loginPassword" type="password" placeholder="Password"/>
+              <div class="row-gap">
+                <button id="btnLogin" class="btn btn-primary">Masuk</button>
+                <button id="btnResetPw" class="btn btn-outline">Reset Password</button>
+              </div>
+            </div>
+
+            <div class="tab-panel hidden" id="tab-google">
+              <button id="btnGoogle" class="btn btn-primary wide">Lanjut dengan Google</button>
+            </div>
+
+            <div class="tab-panel hidden" id="tab-phone">
+              <input id="phoneNumber" type="tel" placeholder="+62XXXXXXXXXX"/>
+              <div id="recaptcha" class="recaptcha-box"></div>
+              <div class="row-gap">
+                <button id="btnPhoneSend" class="btn btn-primary">Kirim OTP</button>
+              </div>
+              <div id="otpArea" class="hidden">
+                <input id="otpCode" inputmode="numeric" placeholder="Kode OTP"/>
+                <button id="btnPhoneVerify" class="btn btn-outline">Verifikasi</button>
+              </div>
+              <p class="small dim">Catatan: OTP dikirim via SMS (bisa pakai nomor WhatsApp). Firebase tidak mengirim OTP lewat WhatsApp.</p>
+            </div>
+
+            <p id="loginMsg" class="msg"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="hidden">
+        <div class="topbar">
+          <div>
+            <h2>Dashboard</h2>
+            <div class="small dim">Ringkasan operasional & laporan cepat</div>
+          </div>
+          <div><button id="refreshOverview" class="btn btn-outline">Refresh</button></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-head">Jumlah ABK</div>
+            <div class="metric" id="statCountUsers">—</div>
+            <div class="small dim">Total ABK terdaftar</div>
+          </div>
+          <div class="card">
+            <div class="card-head">Kapal Aktif</div>
+            <div class="metric" id="statShips">—</div>
+            <div class="small dim">Unit kapal beroperasi</div>
+          </div>
+          <div class="card">
+            <div class="card-head">Keuntungan Bulanan</div>
+            <div class="metric" id="statProfit">—</div>
+            <div class="small dim">Estimasi bulan berjalan</div>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-head">Log Aktivitas Terbaru</div>
+          <div id="recentLogs">—</div>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section id="view-users" class="hidden">
+        <div class="topbar">
+          <h2>Data ABK</h2>
+          <div class="row-gap">
+            <button id="btnAddUser" class="btn btn-primary">+ Tambah ABK</button>
+            <button id="exportUsers" class="btn btn-outline">Export CSV</button>
+          </div>
+        </div>
+        <div class="card">
+          <table id="tblUsers">
+            <thead><tr><th>Nama</th><th>Email/WA</th><th>Asal</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ATTENDANCE -->
+      <section id="view-attendance" class="hidden">
+        <div class="topbar">
+          <h2>Kehadiran</h2>
+          <button id="btnAttendanceRefresh" class="btn btn-outline">Refresh</button>
+        </div>
+        <div class="card">
+          <p class="small"><strong>Catatan:</strong> Sistem menyimpan koordinat saat check-in / check-out.</p>
+          <table id="tblAttendance">
+            <thead><tr><th>ABK</th><th>Tipe</th><th>Waktu</th><th>Lokasi (lat,lng)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FINANCE -->
+      <section id="view-finance" class="hidden">
+        <div class="topbar">
+          <h2>Keuangan & Laporan</h2>
+          <div class="row-gap">
+            <button id="btnAddFinance" class="btn btn-primary">Tambah Laporan</button>
+            <button id="exportFinance" class="btn btn-outline">Export CSV</button>
+          </div>
+        </div>
+        <div class="card">
+          <table id="tblFinance">
+            <thead><tr><th>Tgl</th><th>Tipe</th><th>Deskripsi</th><th>Jumlah</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- LEGAL -->
+      <section id="view-legal" class="hidden">
+        <div class="card">
+          <div class="card-head">Legalitas & Lisensi</div>
+          <p><strong>Perusahaan:</strong> PT Asia Makmur Bersama</p>
+          <p><strong>Alamat:</strong> Patijuana, Jawa Tengah</p>
+          <p><strong>Status:</strong> Badan usaha resmi. Rekrutmen transparan tanpa perantara/calo.</p>
+          <hr/>
+          <h4>Lisensi & Hak Cipta</h4>
+          <p>© 2025 PT Asia Makmur Bersama. Seluruh hak cipta dilindungi undang-undang. Dilarang menyalin, memodifikasi, mendistribusikan, atau memperjualbelikan bagian dari perangkat lunak ini tanpa izin tertulis dari pemilik hak cipta.</p>
+          <p>Kontrak elektronik dan kebijakan privasi tersedia berdasarkan permintaan.</p>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="hidden">
+        <div class="card">
+          <div class="card-head">Pengaturan</div>
+          <div id="settingsInfo" class="small dim"></div>
+          <hr/>
+          <div class="row-gap">
+            <button id="backupBtn" class="btn btn-primary">Backup Semua ke CSV</button>
+            <button id="resetDemo" class="btn btn-outline">Reset Demo Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="app-footer">
+    © <span id="year"></span> PT Asia Makmur Bersama — Moderator Enterprise • <a href="#" data-view="legal">Legalitas</a>
+  </footer>
+
+  <!-- Firebase (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+  <!-- App -->
+  <script src="assets/script.js"></script>
+</body>
+</html>
